@@ -57,7 +57,15 @@ EDUCO TECHNOLOGY | Software Engineer (2016 - 2017)
   },
   projects: {
     title: "Classified Projects",
-    content: `PROJECT: PAYPAL EDQ
+    content: `PUBLISHED APP: TIDY – DISK SPACE CLEANER
+- macOS storage cleaner, live on the Mac App Store.
+- prateekrathore.com/tidy
+
+PUBLISHED APP: SCANBOX OCR TEXT SCANNER
+- On-device iPhone text scanner, live on the App Store.
+- prateekrathore.com/scan-box-text-scanner
+
+PROJECT: PAYPAL EDQ
 - Built UX and React components for data quality dashboard.
 
 PROJECT: RIVIAN BI DASHBOARD

@@ -7,8 +7,40 @@ import Link from 'next/link';
 const TITLE = 'PROJECTS_LAB';
 const STATION_COLOR = '#00aaff';
 
+// Shipped apps, shown as clickable cards below the terminal once it finishes typing.
+const APPS = [
+  {
+    name: 'Tidy – Disk Space Cleaner',
+    platform: 'Mac App Store',
+    blurb: 'Clears junk and caches, maps your disk, finds large files and uninstalls apps. Nothing is removed without your approval.',
+    site: '/tidy/',
+    store: 'https://apps.apple.com/app/tidy-disk-space-cleaner/id6817651013?mt=12',
+  },
+  {
+    name: 'ScanBox OCR: Text Scanner',
+    platform: 'App Store · iPhone',
+    blurb: 'Frame just the text you need and it lands in your clipboard. 13 languages, entirely on-device.',
+    site: '/scan-box-text-scanner',
+    store: 'https://apps.apple.com/app/scanbox-ocr-text-scanner/id6759466941',
+  },
+];
+
 const CONTENT = `Classified Projects: AndroConsis
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[PUBLISHED APP: TIDY – DISK SPACE CLEANER]
+Role: Solo Developer & Designer
+macOS storage cleaner: junk files, disk map,
+large files, app uninstaller, Xcode & Android.
+Stack: Swift, SwiftUI, App Sandbox
+Status: LIVE ON THE MAC APP STORE
+
+[PUBLISHED APP: SCANBOX OCR TEXT SCANNER]
+Role: Solo Developer & Designer
+iPhone text scanner: frame only the text you
+need, copied instantly, fully on-device.
+Stack: Swift, SwiftUI, Vision
+Status: LIVE ON THE APP STORE
 
 [PROJECT: PAYPAL EDQ]
 Role: UX Lead & React Engineer
@@ -126,6 +158,37 @@ export default function ProjectsPage() {
             </div>
           </div>
         </div>
+
+        {!typing && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            {APPS.map(app => (
+              <div
+                key={app.name}
+                className="border rounded-lg p-4 font-mono space-y-2"
+                style={{ borderColor: STATION_COLOR + '30', background: STATION_COLOR + '08' }}
+              >
+                <div className="text-[9px] tracking-widest uppercase" style={{ color: STATION_COLOR + '70' }}>
+                  {app.platform}
+                </div>
+                <div className="text-sm font-bold" style={{ color: STATION_COLOR }}>{app.name}</div>
+                <p className="text-xs leading-relaxed" style={{ color: STATION_COLOR + 'aa' }}>{app.blurb}</p>
+                <div className="flex gap-4 pt-1 text-[10px] tracking-widest uppercase">
+                  <a href={app.store} target="_blank" rel="noopener" className="underline underline-offset-4" style={{ color: STATION_COLOR }}>
+                    App Store ↗
+                  </a>
+                  <a href={app.site} className="underline underline-offset-4" style={{ color: STATION_COLOR + 'aa' }}>
+                    Website
+                  </a>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        )}
 
         <Link
           href="/space"
