@@ -63,94 +63,96 @@ function FollowingStars() {
 //   • AdditiveBlending so overlapping particles accumulate into a real glow
 //   • Follows the camera so it stays fixed in the sky regardless of movement
 
+function createMilkyWay() {
+  // Box-Muller: true gaussian sample
+  const gauss = (std: number) => {
+    const u = Math.max(1e-7, Math.random());
+    return std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+  };
+
+  const R = 480; // sky-sphere radius — stays at camera distance
+
+  // Three layers give depth and realism
+  const bandCount = 6000; // tight strip  ±~7°  — the bright "river"
+  const hazeCount = 3000; // soft glow    ±~18° — outer fade
+  const coreCount = 2500; // bright bulge concentated at lon≈0
+
+  const total = bandCount + hazeCount + coreCount;
+  const positions = new Float32Array(total * 3);
+  const colors    = new Float32Array(total * 3);
+  let n = 0;
+
+  // ── Layer 1: Dense narrow band ──────────────────────────────────────────
+  for (let i = 0; i < bandCount; i++, n++) {
+    const lon = Math.random() * Math.PI * 2;
+    const lat = gauss(0.12);                         // σ ≈ 7° — very tight
+    const r   = R * (0.93 + Math.random() * 0.12);
+
+    positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
+    positions[n * 3 + 1] = r * Math.sin(lat);
+    positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
+
+    // Blue-white with occasional warm specks (mixed stellar populations)
+    const b = 0.12 + Math.random() * 0.38;
+    const warm = Math.random() < 0.15 ? 0.18 : 0; // 15% warm stars
+    colors[n * 3]     = b * (0.88 + warm);
+    colors[n * 3 + 1] = b * (0.92 + warm * 0.3);
+    colors[n * 3 + 2] = b * (1.0  - warm * 0.5);
+  }
+
+  // ── Layer 2: Wider haze ─────────────────────────────────────────────────
+  for (let i = 0; i < hazeCount; i++, n++) {
+    const lon = Math.random() * Math.PI * 2;
+    const lat = gauss(0.30);                         // σ ≈ 17° — wider glow
+    const r   = R * (0.86 + Math.random() * 0.20);
+
+    positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
+    positions[n * 3 + 1] = r * Math.sin(lat);
+    positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
+
+    // Dim — individually barely visible, but many together = glow
+    const b = 0.04 + Math.random() * 0.12;
+    colors[n * 3] = b * 0.85; colors[n * 3 + 1] = b * 0.90; colors[n * 3 + 2] = b;
+  }
+
+  // ── Layer 3: Galactic core bulge (lon ≈ 0, warm yellow-orange) ──────────
+  for (let i = 0; i < coreCount; i++, n++) {
+    const lon = gauss(0.36);                         // concentrated around lon=0
+    const lat = gauss(0.10);
+    const r   = R * (0.90 + Math.random() * 0.10);
+
+    positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
+    positions[n * 3 + 1] = r * Math.sin(lat);
+    positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
+
+    // Warm yellow-orange bulge — the recognisable bright heart of the galaxy
+    const b = 0.28 + Math.random() * 0.52;
+    colors[n * 3]     = b;           // red: full
+    colors[n * 3 + 1] = b * 0.78;   // green: reduced → orange hue
+    colors[n * 3 + 2] = b * 0.42;   // blue: low → warm
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: 2.6,
+    vertexColors: true,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 1.0,
+    blending: THREE.AdditiveBlending, // particles sum their light → glow
+    depthWrite: false,                // no z-fighting artefacts
+  });
+
+  return { geo: geometry, mat: material };
+}
+
 function MilkyWaySky() {
   const groupRef = useRef<THREE.Group>(null);
 
-  const { geo, mat } = useMemo(() => {
-    // Box-Muller: true gaussian sample
-    const gauss = (std: number) => {
-      const u = Math.max(1e-7, Math.random());
-      return std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
-    };
-
-    const R = 480; // sky-sphere radius — stays at camera distance
-
-    // Three layers give depth and realism
-    const bandCount = 6000; // tight strip  ±~7°  — the bright "river"
-    const hazeCount = 3000; // soft glow    ±~18° — outer fade
-    const coreCount = 2500; // bright bulge concentated at lon≈0
-
-    const total = bandCount + hazeCount + coreCount;
-    const positions = new Float32Array(total * 3);
-    const colors    = new Float32Array(total * 3);
-    let n = 0;
-
-    // ── Layer 1: Dense narrow band ──────────────────────────────────────────
-    for (let i = 0; i < bandCount; i++, n++) {
-      const lon = Math.random() * Math.PI * 2;
-      const lat = gauss(0.12);                         // σ ≈ 7° — very tight
-      const r   = R * (0.93 + Math.random() * 0.12);
-
-      positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
-      positions[n * 3 + 1] = r * Math.sin(lat);
-      positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
-
-      // Blue-white with occasional warm specks (mixed stellar populations)
-      const b = 0.12 + Math.random() * 0.38;
-      const warm = Math.random() < 0.15 ? 0.18 : 0; // 15% warm stars
-      colors[n * 3]     = b * (0.88 + warm);
-      colors[n * 3 + 1] = b * (0.92 + warm * 0.3);
-      colors[n * 3 + 2] = b * (1.0  - warm * 0.5);
-    }
-
-    // ── Layer 2: Wider haze ─────────────────────────────────────────────────
-    for (let i = 0; i < hazeCount; i++, n++) {
-      const lon = Math.random() * Math.PI * 2;
-      const lat = gauss(0.30);                         // σ ≈ 17° — wider glow
-      const r   = R * (0.86 + Math.random() * 0.20);
-
-      positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
-      positions[n * 3 + 1] = r * Math.sin(lat);
-      positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
-
-      // Dim — individually barely visible, but many together = glow
-      const b = 0.04 + Math.random() * 0.12;
-      colors[n * 3] = b * 0.85; colors[n * 3 + 1] = b * 0.90; colors[n * 3 + 2] = b;
-    }
-
-    // ── Layer 3: Galactic core bulge (lon ≈ 0, warm yellow-orange) ──────────
-    for (let i = 0; i < coreCount; i++, n++) {
-      const lon = gauss(0.36);                         // concentrated around lon=0
-      const lat = gauss(0.10);
-      const r   = R * (0.90 + Math.random() * 0.10);
-
-      positions[n * 3]     = r * Math.cos(lat) * Math.cos(lon);
-      positions[n * 3 + 1] = r * Math.sin(lat);
-      positions[n * 3 + 2] = r * Math.cos(lat) * Math.sin(lon);
-
-      // Warm yellow-orange bulge — the recognisable bright heart of the galaxy
-      const b = 0.28 + Math.random() * 0.52;
-      colors[n * 3]     = b;           // red: full
-      colors[n * 3 + 1] = b * 0.78;   // green: reduced → orange hue
-      colors[n * 3 + 2] = b * 0.42;   // blue: low → warm
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
-
-    const material = new THREE.PointsMaterial({
-      size: 2.6,
-      vertexColors: true,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 1.0,
-      blending: THREE.AdditiveBlending, // particles sum their light → glow
-      depthWrite: false,                // no z-fighting artefacts
-    });
-
-    return { geo: geometry, mat: material };
-  }, []);
+  const { geo, mat } = useMemo(() => createMilkyWay(), []);
 
   // Move with camera so the sky band is always at the same sky position
   useFrame(({ camera }) => {
@@ -170,26 +172,28 @@ function MilkyWaySky() {
 
 // ─── Nebula cloud ─────────────────────────────────────────────────────────────
 
+function createNebulaGeometry(count: number, radius: number) {
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = Math.pow(Math.random(), 0.55) * radius;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    positions[i * 3 + 2] = r * Math.cos(phi);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  return g;
+}
+
 function Nebula({ position, color, radius = 220, count = 500 }: {
   position: [number, number, number];
   color: string;
   radius?: number;
   count?: number;
 }) {
-  const geo = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = Math.pow(Math.random(), 0.55) * radius;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    return g;
-  }, [count, radius]);
+  const geo = useMemo(() => createNebulaGeometry(count, radius), [count, radius]);
 
   return (
     <points position={position}>
@@ -317,6 +321,21 @@ function Spaceship({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
   );
 }
 
+// ─── Asteroid field ───────────────────────────────────────────────────────────
+
+function createAsteroids() {
+  return Array.from({ length: 120 }, () => ({
+    position: [
+      (Math.random() - 0.5) * 2400,
+      (Math.random() - 0.5) * 900,
+      -60 - Math.random() * 1150,
+    ] as [number, number, number],
+    scale: 0.5 + Math.random() * 3.5,
+    rx: (Math.random() - 0.5) * 0.6,
+    ry: (Math.random() - 0.5) * 0.6,
+  }));
+}
+
 // ─── Main 3D Scene ────────────────────────────────────────────────────────────
 
 interface SpaceSceneProps {
@@ -345,17 +364,7 @@ function SpaceScene({ keysRef, onHUDUpdate, onDock, flashing }: SpaceSceneProps)
   const stationVecs = useMemo(() => STATIONS.map(s => new THREE.Vector3(...s.pos)), []);
 
   // Asteroid field
-  const asteroids = useMemo(() =>
-    Array.from({ length: 120 }, () => ({
-      position: [
-        (Math.random() - 0.5) * 2400,
-        (Math.random() - 0.5) * 900,
-        -60 - Math.random() * 1150,
-      ] as [number, number, number],
-      scale: 0.5 + Math.random() * 3.5,
-      rx: (Math.random() - 0.5) * 0.6,
-      ry: (Math.random() - 0.5) * 0.6,
-    })), []);
+  const asteroids = useMemo(() => createAsteroids(), []);
 
   const asteroidRefs = useRef<(THREE.Mesh | null)[]>([]);
 

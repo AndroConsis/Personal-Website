@@ -90,11 +90,10 @@ const CYCLE_LABELS = [
 export default function CommandTerminal({ onNodeOpen }: CommandTerminalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [output, setOutput] = useState<OutputLine[]>([]);
+  const [output, setOutput] = useState<OutputLine[]>(WELCOME_LINES);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [labelIdx, setLabelIdx] = useState(0);
-  const hasOpened = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -118,13 +117,9 @@ export default function CommandTerminal({ onNodeOpen }: CommandTerminalProps) {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  // Focus input + show welcome on first open
+  // Focus input on open
   useEffect(() => {
     if (!isOpen) return;
-    if (!hasOpened.current) {
-      hasOpened.current = true;
-      setOutput(WELCOME_LINES);
-    }
     const t = setTimeout(() => inputRef.current?.focus(), 60);
     return () => clearTimeout(t);
   }, [isOpen]);

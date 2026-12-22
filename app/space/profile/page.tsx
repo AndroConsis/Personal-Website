@@ -33,15 +33,12 @@ export default function ProfilePage() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setTyping(true);
     let i = 0;
     const id = setInterval(() => {
       i++;
       setDisplayText(CONTENT.slice(0, i));
-      if (i >= CONTENT.length) {
-        clearInterval(id);
-        setTyping(false);
-      }
+      setTyping(i < CONTENT.length);
+      if (i >= CONTENT.length) clearInterval(id);
     }, 6);
     return () => clearInterval(id);
   }, []);
