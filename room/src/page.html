@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prateek Rathore's room</title>
+<meta name="description" content="Walk around Prateek Rathore's study, find fifteen things that tell their career story, and run the machine that prints the résumé.">
+<link rel="canonical" href="https://www.prateekrathore.com/room/">
+<meta property="og:title" content="Prateek Rathore's room">
+<meta property="og:description" content="A 3D résumé you walk around. Find fifteen things, then run the machine.">
+<meta property="og:image" content="https://www.prateekrathore.com/room/preview.jpg">
+<meta property="og:url" content="https://www.prateekrathore.com/room/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An interactive 3D résumé for Prateek Rathore, Engineering Manager. Visitors walk around a sunlit study in first person, inspect posters, an ID card, gadgets and souvenirs to collect fifteen punched cards, then feed a yellow machine that prints the résumé at sunrise. An explorable portfolio, room game, walking simulator, WebGL and Three.js scene in pink, teal and marigold. A plain text résumé is included.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Rozha+One&display=swap">
+<style>
+:root{color-scheme:light;--teal:#17504d;--deep:#0d2f2e;--ink:#152624;--paper:#f6fbf8;--gold:#f2ab27;--pink:#f3c9b8}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#2a1a1c;color:var(--ink);font:17px/1.5 Hind,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,a{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}h2:focus{outline:0}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:6px 22px 4px;border:0;border-radius:8px;background:var(--gold);color:#2b1a02;font-weight:600;text-decoration:none}
+.btn:hover{background:#ffc04a}.btn.quiet{background:#0000;box-shadow:inset 0 0 0 2px currentColor;color:inherit}.btn.quiet:hover{background:#17504d18}
+.text{background:0;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+#start{position:fixed;inset:0;display:flex;align-items:flex-end;color:#fff;padding:clamp(20px,5vw,72px);background:linear-gradient(75deg,#160c10e0 0,#160c1099 34%,#160c1000 62%),linear-gradient(0deg,#160c10b0,#160c1000 45%)}
+#start>div{max-width:480px}#start h1{font-size:clamp(46px,7.4vw,92px);line-height:.95;margin-bottom:16px}
+#start p{margin:0 0 22px;font-size:18px;max-width:40ch}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#start .quiet:hover{background:#ffffff22}
+#loading{min-height:48px;width:240px}#loading div{height:4px;border-radius:2px;background:#ffffff40;margin-top:6px}#bar{display:block;height:100%;width:12%;border-radius:2px;background:var(--gold);transition:width .3s}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff}#hud button{pointer-events:auto}
+#tools{position:absolute;top:14px;right:16px;display:flex;gap:8px}
+#tools button{min-height:44px;padding:4px 16px 2px;border:0;border-radius:8px;background:#0d2f2edb;color:#fff;font-weight:500;font-size:16px}#tools button:hover{background:var(--teal)}
+#cards{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);text-align:center;background:#0d2f2edb;border-radius:10px;padding:10px 16px 6px;white-space:nowrap}
+#track{display:flex;gap:4px;justify-content:center}#track i{width:15px;height:21px;border-radius:2px;background:#ffffff55;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%,0 22%);transition:background .5s,transform .5s}
+#track i.on{background:var(--gold);transform:translateY(-2px)}#count{font-size:15px;margin-top:4px}
+#cue{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:max-content;max-width:min(90vw,460px);text-align:center;background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 20px 9px;box-shadow:0 8px 30px #0005}
+#prompt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px 4px 16px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-weight:600;white-space:nowrap;box-shadow:0 6px 24px #0006}
+#prompt kbd{font:600 14px Hind,sans-serif;background:var(--teal);color:#fff;border-radius:5px;padding:5px 9px 3px}
+#panel{position:fixed;right:20px;top:50%;translate:0 -50%;width:min(400px,42vw);max-height:calc(100% - 40px);overflow:auto;background:var(--paper);clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%);border-radius:6px;padding:26px 28px 14px;animation:in .5s .25s backwards}
+@keyframes in{from{opacity:0;transform:translateX(30px)}}
+#panel h2{font-size:34px;margin:16px 0 8px;color:var(--teal)}#panel h2:first-child{margin-top:0;padding-right:56px}#panel p{margin:0 0 12px}#panel ul{margin:0 0 12px;padding-left:1.1em}#panel li{margin-bottom:6px}
+#x{position:absolute;right:30px;top:20px;width:44px;height:44px;border:0;background:var(--paper);border-radius:8px;font-size:28px;line-height:1}#x:hover{background:#dcebe5}
+#panel .role{font-weight:600;margin:0}#panel .meta{color:#48605c}.tags{font-weight:500;color:var(--teal)}.small{font-size:15px;color:#48605c}
+.links{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}.foot{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;border-top:1px solid #17504d33;padding-top:6px}
+form label,legend{display:block;font-weight:600;margin:0 0 4px}textarea,#noteName{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:2px solid #17504d66;border-radius:8px;padding:10px 12px 8px;margin-bottom:12px;resize:vertical}#noteName{min-height:48px}
+fieldset{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{float:left;width:100%}label.paper{margin:0;font-weight:500;cursor:pointer}.paper input{position:absolute;opacity:0}.paper span{display:flex;align-items:center;min-height:44px;padding:4px 18px 2px;border-radius:3px;border:3px solid #0000}.paper input:checked+span{border-color:var(--ink)}.paper input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.sun span,.slip.sun{background:#f6c644}.rose span,.slip.rose{background:#f3a4a0}.mint span,.slip.mint{background:#8fc9bd}.slip{padding:14px 16px 4px;margin-bottom:12px;box-shadow:0 3px 8px #0002;overflow-wrap:anywhere;white-space:pre-wrap}#panel .slip p{margin-bottom:4px}#panel .slip .small{color:var(--ink)}.btn:disabled{opacity:.55;cursor:default}#noteSay .links{margin-top:10px}
+dl{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px}dt{font-weight:600;color:var(--teal)}dd{margin:0;overflow-wrap:anywhere}
+.punch{display:block;width:calc(100% - 52px)}.blank{fill:#17504d17}.hole{fill:var(--teal)}.word{font:600 10px Hind,sans-serif;fill:#48605c;text-anchor:middle}
+.reading #cards,.reading #tools,.showing #cards,.showing #tools,.reading #cue,.showing #cue{visibility:hidden}
+#resume{width:min(860px,100%);max-width:100%;height:100%;max-height:100%;margin:auto;border:0;padding:0;background:#fff;color:var(--ink)}#resume::backdrop{background:#0d2f2ee6}
+#resume header{background:var(--teal);color:#fff;padding:36px clamp(20px,6vw,56px) 28px}#resume header h2{font-size:clamp(38px,7vw,52px)}#resume header p{margin:8px 0 0}#resume header .row{margin-top:18px}
+#resume main{padding:28px clamp(20px,6vw,56px) 48px}#resume h3{font-size:27px;color:var(--teal);margin:30px 0 12px}#resume main>:first-child{margin-top:0}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;margin-bottom:16px}.job b{font-weight:600}.job time{color:#48605c}.job span{grid-column:1/-1}.job span+span{margin-top:2px}
+#resumeClose{position:sticky;float:right;top:14px;margin:14px 14px 0 0;z-index:2;background:var(--gold)}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px) and (max-aspect-ratio:5/4){#panel{right:0;left:0;top:auto;bottom:0;translate:none;width:100%;max-height:56%;padding:20px 20px 10px;border-radius:0}#panel h2{font-size:29px;margin-top:12px}#panel h2:first-child{margin-top:0}.punch{width:min(270px,calc(100% - 60px))}@keyframes in{from{opacity:0;transform:translateY(40px)}}
+#prompt kbd{display:none}#prompt{padding-right:16px}}
+@media(max-width:520px){#tools{left:12px;right:12px;justify-content:space-between}#tools button{padding-inline:13px}#track i{width:13px;height:18px}.job{grid-template-columns:minmax(0,1fr)}#start{background:linear-gradient(0deg,#160c10f0,#160c1080 45%,#160c1000 75%)}}
+@media(max-height:480px){#panel{padding-top:14px}#start h1{font-size:44px}#start p{margin-bottom:14px}.punch{width:200px}#cards{bottom:8px}#cue{bottom:84px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<noscript><style>#start,#view{display:none}body{overflow:auto}#resume{display:block;height:auto;max-height:none}</style></noscript>
+</head>
+<body class="intro">
+<canvas id="view" tabindex="0" aria-label="Prateek's study in 3D. The same information is in the plain résumé."></canvas>
+<section id="start"><div>
+  <h1>Prateek Rathore</h1>
+  <p>Engineering Manager and Claude Certified Architect in Pune. I have stepped out for coffee and left the door open. Have a look around: my whole career is in this room.</p>
+  <div class="row"><div id="loading" role="status"><span id="load">Finding the key</span><div><i id="bar"></i></div></div><button class="btn" id="enter" hidden>Step inside</button><button class="btn quiet" data-resume>Just the résumé</button></div>
+</div></section>
+<div id="hud" hidden>
+  <div id="tools"><button id="clue">Give me a clue</button><button id="sound" aria-pressed="true">Sound on</button><button data-resume>Résumé</button></div>
+  <button id="prompt" hidden><span id="pname"></span><kbd>E</kbd></button>
+  <div id="cue" hidden></div>
+  <div id="cards"><div id="track" aria-hidden="true"></div><div id="count"></div></div>
+</div>
+<aside id="panel" aria-labelledby="ptitle" hidden><button id="x" aria-label="Close">×</button><div id="body"></div></aside>
+<div id="live" role="status"></div>
+<dialog id="resume" aria-labelledby="rname"><button class="btn" id="resumeClose">Close</button>
+<header><h2 id="rname">Prateek Rathore</h2><p>Engineering Manager and Claude Certified Architect. Pune, India</p><p><a href="mailto:p.rathore.2903@gmail.com">p.rathore.2903@gmail.com</a>, <a href="tel:+919527053469">+91 95270 53469</a></p>
+<div class="row"><a class="btn quiet" href="https://linkedin.com/in/prateek-rathore" target="_blank" rel="noopener">LinkedIn</a><a class="btn quiet" href="https://github.com/AndroConsis" target="_blank" rel="noopener">GitHub</a></div></header>
+<main><p>Engineering manager with 11+ years in software engineering and close to 5 years leading cross-functional teams of 4 to 7 engineers. Owns technical delivery for a cloud-native banking data platform, with a full-stack background in Java and Spring Boot, React, React Native and Node.js. An early driver of AI-assisted engineering across delivery teams.</p>
+<h3>Experience</h3>
+<div class="job"><b>EXL Service, Engineering Manager</b><time>Oct 2021 to present</time><span>Owns end-to-end technical delivery of a cloud-native Azure data platform for a global payment solutions provider, across backend, frontend, data engineering, business analysis and QA.</span><span>Leads and mentors delivery teams of 4 to 7 engineers.</span><span>Led GitHub Copilot adoption, evaluated Claude and Claude Code, and supported internal MCP server integration. Defined prompt standards and agentic workflow patterns for delivery teams.</span><span>Architected GraphQL APIs on Netflix DGS, serving dashboards from Azure Synapse, including Power BI metrics.</span><span>Re-architected a bulk export service for very large datasets, with a partitioned, queue-driven design on Azure Service Bus, Redis and KEDA.</span><span>Leads root-cause analysis, architecture review and CI/CD quality gates.</span><span>Shortlisted in the internal Agentic Sandbox Hackathon for a design for self-healing data pipelines.</span></div>
+<div class="job"><b>FIGmd, Senior Software Developer</b><time>Jan 2018 to Sep 2021</time><span>Built and shipped cross-platform mobile and web applications for healthcare data and analytics, with React Native and React. Established CI pipelines and a clean, testable architecture with Redux and MobX.</span></div>
+<div class="job"><b>Krixi Solutions, Software Analyst</b><time>Mar 2017 to Dec 2017</time><span>Led Android and cross-platform app delivery for healthcare products.</span></div>
+<div class="job"><b>Educo Technology, Software Engineer</b><time>Aug 2016 to Jan 2017</time><span>Delivered hybrid mobile apps with PhoneGap and the Android SDK.</span></div>
+<div class="job"><b>Consistenza Technologies, Mobile App Developer</b><time>Jul 2015 to Aug 2016</time><span>Built cross-platform apps for Android, iOS, Windows and BlackBerry.</span></div>
+<div class="job"><b>Sangha Technologies, Junior Software Developer</b><time>Dec 2014 to Apr 2015</time><span>Created native Android applications in a collaborative team.</span></div>
+<h3>Certifications</h3>
+<div class="job"><b>Claude Certified Architect, Professional</b><time>Oct 2026, valid until Oct 2027</time><span>Anthropic</span></div>
+<div class="job"><b>Claude Certified Architect, Foundations</b><time>Oct 2026, valid until Oct 2027</time><span>Anthropic</span></div>
+<div class="job"><b>Google Cloud Certified Partner Specialist, Gemini Enterprise Agent Development</b><time>Oct 2026, valid until Apr 2027</time></div>
+<div class="job"><b>Google Cloud Certified Partner Specialist, Gemini Enterprise Deployment</b><time>Oct 2026, valid until Apr 2027</time></div>
+<div class="job"><b>Google Cloud skill badges</b><time>Oct 2026</time><span>Agent Development Kit agents, Gemini Enterprise agents, Gemini with Workspace data and Model Armor, Antigravity</span></div>
+<div class="job"><b>AWS Certified Cloud Practitioner</b><time>Valid until Dec 2027</time></div>
+<div class="job"><b>Java and Spring Framework</b><time>Udemy</time></div>
+<div class="job"><b>Android Development Training</b><time>Seed Infotech</time></div>
+<h3>My own apps</h3>
+<div class="job"><b><a href="https://apps.apple.com/app/tidy-disk-space-cleaner/id6817651013?mt=12" target="_blank" rel="noopener">Tidy, Disk Space Cleaner</a></b><time>Mac App Store</time><span>Clears junk and caches, maps your disk, finds large files and uninstalls apps. Swift and SwiftUI.</span></div>
+<div class="job"><b><a href="https://apps.apple.com/app/scanbox-ocr-text-scanner/id6759466941" target="_blank" rel="noopener">ScanBox OCR: Text Scanner</a></b><time>App Store, iPhone</time><span>Copies just the text you frame, in 13 languages, on the device. Swift, SwiftUI and Vision.</span></div>
+<h3>Key projects</h3>
+<div class="job"><b>PayPal EDQ</b><span>UX and React components for an enterprise data quality dashboard.</span></div>
+<div class="job"><b>Rivian BI dashboard</b><span>Sole developer of a full-stack analytics application.</span></div>
+<div class="job"><b>MakeMyTrip Ambassador</b><span>Referral and rewards mobile app for user engagement.</span></div>
+<div class="job"><b>Kare Nurse app</b><span>Hospital workflow automation through barcode scanning.</span></div>
+<div class="job"><b>Lokal app</b><span>Location-based service discovery platform.</span></div>
+<h3>Skills</h3>
+<dl><dt>Full stack</dt><dd>Java, Spring Boot, React, React Native, TypeScript, JavaScript, Node.js, Swift, Android, Redux, MobX</dd><dt>AI</dt><dd>Claude and Claude Code, GitHub Copilot, MCP server integration, agentic workflow design, prompt standards, Google Agent Development Kit, Gemini Enterprise</dd><dt>Data</dt><dd>GraphQL (Netflix DGS), REST APIs, Apache Kafka, Azure Service Bus, Azure Synapse Analytics, Azure Data Factory, SQL, Redis, Power BI</dd><dt>Cloud</dt><dd>Microsoft Azure, Azure Kubernetes Service, KEDA, AWS, Terraform, CI/CD, Git, TDD, BDD</dd><dt>Leadership</dt><dd>Team management, mentoring, Agile and Scrum, JIRA, stakeholder management, parallel multi-project delivery</dd></dl>
+<h3>Education</h3>
+<div class="job"><b>B.Tech / B.E.</b><span>Rajasthan Technical University, Jaipur</span></div>
+
+</main></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.1/examples/jsm/"}}</script>
+<!--SCRIPTS-->
+<script type="module">
+const giveUp = (e) => { console.error(e); document.getElementById('load').textContent = 'The 3D room could not open here. The résumé has everything.'; document.getElementById('bar').parentNode.hidden = true; };
+// The résumé opens even if the 3D library never arrives
+{ const d = document.getElementById('resume'); document.querySelectorAll('[data-resume]').forEach((b) => (b.onclick = () => d.showModal())); document.getElementById('resumeClose').onclick = () => d.close(); }
+try {
+  const [THREE, a, b] = await Promise.all([import('three'), import('three/addons/geometries/RoundedBoxGeometry.js'), import('three/addons/environments/RoomEnvironment.js')]);
+  await startRoom(THREE, { ...a, ...b }, ROOM_IMAGES);
+} catch (e) { giveUp(e); }
+</script>
+</body>
+</html>

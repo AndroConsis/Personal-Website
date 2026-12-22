@@ -55,6 +55,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     {
+      url: `${BASE_URL}/room/`,
+      lastModified: new Date('2026-12-22'),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
       url: `${BASE_URL}/tidy/`,
       lastModified: new Date('2026-09-30'),
       changeFrequency: 'monthly',
