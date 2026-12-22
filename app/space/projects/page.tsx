@@ -20,7 +20,7 @@ const APPS = [
     name: 'ScanBox OCR: Text Scanner',
     platform: 'App Store · iPhone',
     blurb: 'Frame just the text you need and it lands in your clipboard. 13 languages, entirely on-device.',
-    site: '/scan-box-text-scanner',
+    site: '/scan-box-text-scanner/',
     store: 'https://apps.apple.com/app/scanbox-ocr-text-scanner/id6759466941',
   },
 ];
