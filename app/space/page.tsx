@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
+import HiddenLink from '@/components/HiddenLink';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -18,6 +19,14 @@ const STATIONS = [
 ] as const;
 
 type Station = typeof STATIONS[number];
+
+// What each station holds, for readers who can't use the 3D scene.
+const STATION_INFO: Record<Station['id'], { label: string; text: string }> = {
+  profile:  { label: 'Profile',  text: 'Engineering Manager with 10+ years of experience in full-stack development, scalable architecture and team leadership across Fintech, Healthcare and Analytics.' },
+  projects: { label: 'Projects', text: 'Published apps Tidy and ScanBox, plus PayPal EDQ, Rivian BI Dashboard, MakeMyTrip Holiday Ambassador, Kare Nurse App and Lokal App.' },
+  skills:   { label: 'Skills',   text: 'React, React Native, TypeScript, Node.js, Java, Spring Boot, GraphQL, SQL, AWS and more.' },
+  contact:  { label: 'Contact',  text: 'Get in touch about technical consultations, engineering leadership opportunities and architecture reviews.' },
+};
 
 const DOCK_RANGE = 120;
 const BASE_SPEED = 25;
@@ -570,6 +579,21 @@ export default function SpacePage() {
 
   return (
     <div className="w-full h-screen relative bg-black overflow-hidden">
+
+      {/* ── Text version of the scene, for search engines and screen readers ── */}
+      <div className="sr-only">
+        <h1>Space Explorer: the Archive of Prateek Rathore</h1>
+        <p>Navigate the Archive in 3D space. Fly to a station and dock to explore the profile, projects, skills and contact information of Prateek Rathore.</p>
+        {STATIONS.map(s => (
+          <section key={s.id}>
+            <h2>{STATION_INFO[s.id].label}</h2>
+            <p>{STATION_INFO[s.id].text}</p>
+          </section>
+        ))}
+      </div>
+      <nav aria-label="Stations">
+        {STATIONS.map(s => <HiddenLink key={s.id} href={s.route} label={STATION_INFO[s.id].label} />)}
+      </nav>
 
       {/* ── Loading screen ── */}
       <AnimatePresence>

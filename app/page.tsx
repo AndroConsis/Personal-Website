@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Scene from '@/components/Scene';
+import ArchiveText from '@/components/ArchiveText';
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
@@ -25,6 +26,7 @@ export default function Home() {
 
   return (
     <main className="relative w-full h-screen overflow-hidden bg-black">
+      <ArchiveText />
       <AnimatePresence mode="wait">
         {isLoading ? (
           <motion.div
