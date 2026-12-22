@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Free Up Storage on Your Mac: 10 Safe Ways (2026 Guide)</title>
+  <meta name="description" content="Mac storage full? Here are 10 safe ways to free up space on macOS: clear caches, shrink System Data, remove iCloud downloads, find large files, and clean Xcode, Homebrew and npm caches. Step by step, with the commands." />
+  <link rel="canonical" href="https://www.prateekrathore.com/tidy/blog/free-up-storage-on-mac/" />
+  <meta property="og:title" content="How to Free Up Storage on Your Mac: 10 Safe Ways" />
+  <meta property="og:description" content="Step-by-step ways to get gigabytes back on macOS without deleting anything you care about." />
+  <meta property="og:image" content="https://www.prateekrathore.com/tidy/images/02-disk-map.jpg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.prateekrathore.com/tidy/blog/free-up-storage-on-mac/" />
+  <meta property="article:published_time" content="2026-12-22" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="apple-itunes-app" content="app-id=6817651013" />
+  <link rel="icon" href="../../images/icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How to Free Up Storage on Your Mac: 10 Safe Ways (2026 Guide)",
+    "description": "Ten safe ways to free up space on macOS: caches, System Data, iCloud downloads, large files, and developer caches such as Xcode DerivedData, Homebrew and npm.",
+    "image": "https://www.prateekrathore.com/tidy/images/02-disk-map.jpg",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": { "@type": "Organization", "name": "Tidy", "url": "https://www.prateekrathore.com/tidy/" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Tidy",
+      "logo": { "@type": "ImageObject", "url": "https://www.prateekrathore.com/tidy/images/icon.png" }
+    },
+    "mainEntityOfPage": "https://www.prateekrathore.com/tidy/blog/free-up-storage-on-mac/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is it safe to delete the Caches folder on a Mac?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Mostly, yes. Files in ~/Library/Caches are rebuilt by the apps that made them. Quit the app first, delete its cache folder rather than the whole Caches folder, and expect the app to feel a little slower the first time it rebuilds." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is System Data so large on my Mac?",
+        "acceptedAnswer": { "@type": "Answer", "text": "System Data includes caches, logs, local Time Machine snapshots, virtual machine disks, simulator runtimes and other files macOS can't sort into a category. Clearing app and developer caches and letting local snapshots expire usually shrinks it." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Remove Download delete my iCloud Drive file?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Remove Download frees the copy stored on your Mac and keeps the file in iCloud. It downloads again when you open it. Only use it on files that have finished uploading." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I delete Xcode DerivedData?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. DerivedData holds build products and indexes that Xcode recreates. Your next build of each project will take longer while it rebuilds." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #ffffff;
+      padding: 48px 24px 80px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    nav.crumbs { font-size: 0.85rem; color: #666; margin-bottom: 24px; }
+    h1 { font-size: 2.1rem; line-height: 1.25; font-weight: 700; margin-bottom: 10px; }
+    .meta { font-size: 0.875rem; color: #666; margin-bottom: 36px; }
+    h2 { font-size: 1.35rem; font-weight: 650; margin-top: 44px; margin-bottom: 12px; line-height: 1.35; }
+    h3 { font-size: 1.05rem; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
+    p { margin-bottom: 14px; color: #333; }
+    ul, ol { padding-left: 22px; margin-bottom: 14px; color: #333; }
+    li { margin-bottom: 6px; }
+    a { color: #0070f3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: #f2f2f5; padding: 1px 5px; border-radius: 4px; }
+    pre { background: #16161d; color: #e9e9f2; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 6px 0 16px; }
+    pre code { background: none; padding: 0; color: inherit; font-size: 0.85rem; }
+    figure { margin: 24px 0; }
+    figure img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #e5e5e5; }
+    figcaption { font-size: 0.82rem; color: #777; margin-top: 6px; }
+    .note { background: #f5f5f7; border-left: 4px solid #0070f3; border-radius: 6px; padding: 14px 18px; margin: 22px 0; }
+    .note p { margin: 0; color: #1a1a1a; }
+    .toc { background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 16px 20px; margin: 8px 0 28px; }
+    .toc p { font-weight: 600; margin-bottom: 6px; }
+    .toc ol { margin-bottom: 0; }
+    .cta { margin: 44px 0 8px; padding: 22px; border-radius: 12px; background: linear-gradient(135deg, #f3efff, #e9fbf8); }
+    .cta h2 { margin-top: 0; }
+    .cta a.button { display: inline-block; margin-top: 6px; background: #1a1a1a; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; }
+    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid #e5e5e5; font-size: 0.8rem; color: #999; }
+  </style>
+</head>
+<body>
+  <article class="container">
+
+    <nav class="crumbs"><a href="../../">Tidy</a> › <a href="../">Blog</a></nav>
+
+    <h1>How to Free Up Storage on Your Mac: 10 Safe Ways</h1>
+    <p class="meta">Updated December 22, 2026 · 9 min read · Works on macOS 13 Ventura and later</p>
+
+    <p>
+      "Your disk is almost full" tends to show up at the worst moment: in the middle of an update, an export or an Xcode build.
+      The good news is that most Macs carry several gigabytes of files nobody needs: caches that rebuild themselves,
+      installers that already did their job, and copies of iCloud files that are also safe in the cloud.
+    </p>
+    <p>
+      This guide goes from the quickest wins to the deeper cleanups. Every step is reversible or only removes
+      files that macOS or an app recreates, so you won't lose photos, documents or messages along the way.
+    </p>
+
+    <div class="toc">
+      <p>In this guide</p>
+      <ol>
+        <li><a href="#check">See what's using your storage</a></li>
+        <li><a href="#recommendations">Turn on Apple's storage recommendations</a></li>
+        <li><a href="#trash-downloads">Empty the Trash and sort out Downloads</a></li>
+        <li><a href="#large-files">Find large, forgotten files</a></li>
+        <li><a href="#icloud">Remove local copies of iCloud Drive files</a></li>
+        <li><a href="#photos">Let Photos keep originals in iCloud</a></li>
+        <li><a href="#caches">Clear app caches</a></li>
+        <li><a href="#apps">Uninstall apps and their leftovers</a></li>
+        <li><a href="#system-data">Shrink "System Data"</a></li>
+        <li><a href="#developers">Developers: clean Xcode, simulators and package caches</a></li>
+      </ol>
+    </div>
+
+    <h2 id="check">1. See what's using your storage</h2>
+    <p>
+      Before deleting anything, find out where the space went. Open <strong>Apple menu › System Settings › General › Storage</strong>.
+      The bar at the top splits your disk into Applications, Documents, Photos, iCloud Drive, macOS and System Data.
+      Give it a minute: the numbers fill in as macOS measures each category.
+    </p>
+    <p>
+      The categories are broad, though. "Documents" can mean one 40 GB video or forty thousand small files, and
+      "System Data" hides almost everything. A visual map makes the big folders obvious at a glance.
+    </p>
+    <figure>
+      <img src="../../images/02-disk-map.jpg" alt="Tidy's Disk Map showing folders drawn to scale, with the largest folders standing out" loading="lazy" width="1600" height="1000" />
+      <figcaption>Tidy's Disk Map draws every folder to scale and says which app or tool owns it.</figcaption>
+    </figure>
+
+    <h2 id="recommendations">2. Turn on Apple's storage recommendations</h2>
+    <p>On the same Storage screen, macOS offers a few switches worth knowing:</p>
+    <ul>
+      <li><strong>Store in iCloud</strong> keeps your Desktop, Documents and photos in iCloud and only downloads them when needed.</li>
+      <li><strong>Optimize Storage</strong> removes Apple TV movies and shows you've already watched.</li>
+      <li><strong>Empty Trash Automatically</strong> deletes items that have been in the Trash for 30 days.</li>
+    </ul>
+    <p>
+      None of these are mandatory. "Store in iCloud" needs enough iCloud storage for everything it uploads, so check your plan first.
+    </p>
+
+    <h2 id="trash-downloads">3. Empty the Trash and sort out Downloads</h2>
+    <p>
+      It sounds obvious, but deleted files keep using space until the Trash is emptied. In Finder, choose
+      <strong>Finder › Empty Trash</strong> or press <strong>Shift-Command-Delete</strong>.
+    </p>
+    <p>
+      Then open your Downloads folder, switch to list view (<strong>View › as List</strong>) and sort by Size. Installers
+      (<code>.dmg</code> and <code>.pkg</code> files) are the easiest wins: once an app is installed, you don't need its installer.
+      The same goes for <code>.zip</code> files you've already unzipped.
+    </p>
+
+    <h2 id="large-files">4. Find large, forgotten files</h2>
+    <p>
+      Big files are rarely the ones you use every day. They're the screen recording from a meeting two years ago,
+      an old virtual machine, or a disk image you downloaded once.
+    </p>
+    <p>
+      In <strong>System Settings › General › Storage</strong>, click the info button next to <strong>Documents</strong> and open
+      <strong>Large Files</strong>. It lists files by size, but it doesn't tell you when you last opened them. Sorting by
+      size <em>and</em> by last opened date is what separates "big and important" from "big and forgotten".
+    </p>
+    <figure>
+      <img src="../../images/04-large-files.jpg" alt="A list of large files on a Mac sorted by size, with the date each file was last opened" loading="lazy" width="1600" height="1000" />
+      <figcaption>Tidy's Large Files view shows size and when each file was last opened.</figcaption>
+    </figure>
+
+    <h2 id="icloud">5. Remove local copies of iCloud Drive files</h2>
+    <p>
+      If you use iCloud Drive, many of its files may also be stored on your Mac. You can free that local copy and keep
+      the file in iCloud: in Finder, right-click the file and choose <strong>Remove Download</strong>. The file stays in
+      iCloud Drive with a small cloud icon and downloads again when you open it.
+    </p>
+    <div class="note">
+      <p>Only remove a download after the file has finished uploading. A file that's still uploading only exists on your Mac.</p>
+    </div>
+    <p>
+      For files that live outside iCloud Drive, such as a folder of old project videos, moving them <em>into</em>
+      iCloud Drive first and then removing the download gets them off your disk without deleting them.
+    </p>
+    <figure>
+      <img src="../../images/10-icloud.jpg" alt="Tidy's Cloud section listing iCloud Drive files downloaded on the Mac, largest first" loading="lazy" width="1600" height="1000" />
+      <figcaption>Tidy's Cloud section lists the iCloud Drive files stored on your Mac, largest first, and only offers Remove Download once a file has finished uploading.</figcaption>
+    </figure>
+
+    <h2 id="photos">6. Let Photos keep originals in iCloud</h2>
+    <p>
+      If iCloud Photos is on, open the Photos app and choose <strong>Photos › Settings › iCloud › Optimize Mac Storage</strong>.
+      Full-resolution originals stay in iCloud and your Mac keeps smaller versions, downloading originals when you need them.
+      On a large library this can free tens of gigabytes, and macOS handles it for you as space runs low.
+    </p>
+    <p>
+      Please don't delete files from inside the Photos Library package in Finder. It's a database, and
+      editing it by hand is a reliable way to lose pictures.
+    </p>
+
+    <h2 id="caches">7. Clear app caches</h2>
+    <p>
+      Apps store caches in <code>~/Library/Caches</code> so they can load faster. Browsers, music and video apps,
+      and design tools can grow these to several gigabytes. Caches are rebuilt automatically, so removing them is safe,
+      with two caveats:
+    </p>
+    <ul>
+      <li>Quit the app before deleting its cache folder.</li>
+      <li>Delete individual app folders, not the whole <code>Caches</code> folder or anything in <code>/System</code>.</li>
+    </ul>
+    <p>
+      To open the folder, choose <strong>Go › Go to Folder</strong> in Finder and type <code>~/Library/Caches</code>.
+      Expect the app to feel slightly slower the first time it rebuilds what it needs.
+    </p>
+
+    <h2 id="apps">8. Uninstall apps and their leftovers</h2>
+    <p>
+      Dragging an app to the Trash removes the app but often leaves its support files, caches and preferences behind in
+      <code>~/Library</code>. For one app it's a few megabytes. For a big creative suite or an old game it can be gigabytes.
+    </p>
+    <p>
+      Look in <code>~/Library/Application Support</code>, <code>~/Library/Caches</code> and <code>~/Library/Containers</code>
+      for folders named after apps you've removed. If you're unsure what a folder belongs to, leave it.
+    </p>
+
+    <h2 id="system-data">9. Shrink "System Data"</h2>
+    <p>
+      "System Data" (called "Other" on older macOS versions) is the category people find most confusing. It's
+      everything macOS can't file under the other categories, including:
+    </p>
+    <ul>
+      <li>app and developer caches (steps 7 and 10 cover these);</li>
+      <li>logs and temporary files;</li>
+      <li>local Time Machine snapshots, which macOS deletes on its own when space gets low;</li>
+      <li>virtual machine disks, Docker images and iOS simulator runtimes.</li>
+    </ul>
+    <p>
+      Restarting your Mac clears temporary files. To see local Time Machine snapshots, run
+      <code>tmutil listlocalsnapshots /</code> in Terminal. You'll also see some space marked <strong>purgeable</strong>:
+      that's space macOS can free by itself when something needs it, so you don't need to chase it.
+    </p>
+
+    <h2 id="developers">10. Developers: clean Xcode, simulators and package caches</h2>
+    <p>
+      If you write code, this is usually where the biggest savings are. Developer tools quietly keep tens of gigabytes
+      of build data, simulators and downloaded packages.
+    </p>
+
+    <h3>Xcode DerivedData</h3>
+    <p>Build products and indexes. Xcode rebuilds them; the next build of each project just takes longer.</p>
+    <pre><code>rm -rf ~/Library/Developer/Xcode/DerivedData</code></pre>
+
+    <h3>Unavailable simulators and old runtimes</h3>
+    <p>Delete simulators for runtimes you no longer have installed:</p>
+    <pre><code>xcrun simctl delete unavailable</code></pre>
+    <p>
+      Remove whole simulator runtimes you don't test on in <strong>Xcode › Settings › Components</strong>
+      (called Platforms in older Xcode versions). Old folders in <code>~/Library/Developer/Xcode/iOS DeviceSupport</code>
+      are recreated when you connect a device running that version, so old ones can go.
+    </p>
+
+    <h3>Homebrew, npm, Yarn and pnpm</h3>
+    <pre><code>brew cleanup --prune=all
+npm cache clean --force
+yarn cache clean
+pnpm store prune</code></pre>
+
+    <h3>Other caches worth checking</h3>
+    <ul>
+      <li>Gradle: <code>~/.gradle/caches</code></li>
+      <li>CocoaPods: <code>pod cache clean --all</code></li>
+      <li>pip: <code>pip cache purge</code></li>
+      <li>Android emulators and SDK system images you no longer use, from Android Studio's Device Manager and SDK Manager</li>
+      <li>Old <code>node_modules</code> folders in projects you haven't touched in months (run <code>npm install</code> to bring them back)</li>
+      <li>Docker: <code>docker system prune</code> removes stopped containers, unused networks and dangling images</li>
+    </ul>
+    <figure>
+      <img src="../../images/09-developers.jpg" alt="Tidy's Developer section listing Xcode, Android and package-manager caches with their sizes" loading="lazy" width="1600" height="1000" />
+      <figcaption>Tidy finds Xcode, Android and package-manager caches in one scan and labels each one SAFE, REVIEW or MANUAL.</figcaption>
+    </figure>
+
+    <h2>What not to delete</h2>
+    <ul>
+      <li>Anything in <code>/System</code> or <code>/Library</code> you don't recognize.</li>
+      <li>The Photos Library, Mail and Messages folders. Use the apps' own settings instead.</li>
+      <li>Files in iCloud Drive that haven't finished uploading.</li>
+      <li>"Cleaner" scripts from the internet that ask for your administrator password.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is it safe to delete the Caches folder on a Mac?</h3>
+    <p>Mostly, yes. Quit the app first and delete that app's cache folder rather than the whole Caches folder. The app rebuilds what it needs.</p>
+    <h3>Why is System Data so large on my Mac?</h3>
+    <p>It holds caches, logs, local Time Machine snapshots, virtual machines and simulator runtimes. Clearing app and developer caches usually shrinks it the most.</p>
+    <h3>Does Remove Download delete my iCloud Drive file?</h3>
+    <p>No. It frees the copy on your Mac and keeps the file in iCloud. The file downloads again when you open it.</p>
+    <h3>Can I delete Xcode DerivedData?</h3>
+    <p>Yes. Xcode recreates it. Your next build of each project will take longer while it rebuilds.</p>
+
+    <section class="cta">
+      <h2>Do all of this in one scan</h2>
+      <p>
+        <a href="../../">Tidy – Disk Space Cleaner</a> is a free Mac app that covers most of this guide. It finds junk files,
+        maps your disk, lists large forgotten files, shows which iCloud Drive files are on your Mac, uninstalls apps with
+        their leftovers, and cleans Xcode, Android and package-manager caches. Every item is labeled SAFE, REVIEW or MANUAL,
+        nothing is removed without your approval, and everything goes to the Trash first so you can put it back.
+      </p>
+      <a class="button" href="https://apps.apple.com/app/tidy-disk-space-cleaner/id6817651013?mt=12" rel="noopener">Download Tidy free on the Mac App Store</a>
+    </section>
+
+    <footer>
+      <a href="../../">Tidy</a> &nbsp;·&nbsp; <a href="../">Blog</a> &nbsp;·&nbsp; <a href="../../support/">Support</a> &nbsp;·&nbsp; <a href="../../privacy-policy/">Privacy Policy</a><br />
+      &copy; 2026 Neha Rathore. All rights reserved.
+    </footer>
+
+  </article>
+</body>
+</html>
