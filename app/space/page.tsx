@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
+import { useTouchInput } from '@/hooks/use-touch-input';
+import { TouchControls, createTouchInput, type TouchInput } from './touch-controls';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -22,6 +24,10 @@ type Station = typeof STATIONS[number];
 const DOCK_RANGE = 120;
 const BASE_SPEED = 25;
 const BOOST_SPEED = 80;
+const TURN_RATE = 0.9; // rad/s
+const MAX_PITCH = Math.PI / 2.1;
+const AUTOPILOT_BRAKE_RANGE = 100; // inside DOCK_RANGE, so the ship parks where it can dock
+const FLIGHT_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -38,6 +44,7 @@ interface HUDData {
   boosting: boolean;
   braking: boolean;
   nearStation: Station | null;
+  autopilot: string | null;
   stations: HUDStation[];
 }
 
@@ -321,12 +328,13 @@ function Spaceship({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
 
 interface SpaceSceneProps {
   keysRef: React.MutableRefObject<Set<string>>;
+  touchRef: React.RefObject<TouchInput>;
   onHUDUpdate: (data: HUDData) => void;
   onDock: (route: string) => void;
   flashing: boolean;
 }
 
-function SpaceScene({ keysRef, onHUDUpdate, onDock, flashing }: SpaceSceneProps) {
+function SpaceScene({ keysRef, touchRef, onHUDUpdate, onDock, flashing }: SpaceSceneProps) {
   const shipRef = useRef<THREE.Group>(null);
   const yawRef   = useRef(0);
   const pitchRef = useRef(0);
@@ -359,19 +367,46 @@ function SpaceScene({ keysRef, onHUDUpdate, onDock, flashing }: SpaceSceneProps)
 
   const asteroidRefs = useRef<(THREE.Mesh | null)[]>([]);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
     if (!shipRef.current || flashing) return;
 
+    // Phones pause the tab when switching apps; don't fly the whole gap on return
+    const delta = Math.min(rawDelta, 0.25);
     const keys = keysRef.current;
-    const rotSpeed = 0.9 * delta;
+    const touch = touchRef.current;
+    const rotSpeed = TURN_RATE * delta;
 
     if (keys.has('a') || keys.has('arrowleft'))  yawRef.current   += rotSpeed;
     if (keys.has('d') || keys.has('arrowright')) yawRef.current   -= rotSpeed;
-    if (keys.has('w') || keys.has('arrowup'))    pitchRef.current  = Math.max(pitchRef.current - rotSpeed, -Math.PI / 2.1);
-    if (keys.has('s') || keys.has('arrowdown'))  pitchRef.current  = Math.min(pitchRef.current + rotSpeed,  Math.PI / 2.1);
+    if (keys.has('w') || keys.has('arrowup'))    pitchRef.current  = Math.max(pitchRef.current - rotSpeed, -MAX_PITCH);
+    if (keys.has('s') || keys.has('arrowdown'))  pitchRef.current  = Math.min(pitchRef.current + rotSpeed,  MAX_PITCH);
 
-    const boosting = keys.has('shift');
-    const braking  = keys.has(' ');
+    // Touch stick
+    yawRef.current  -= touch.x * rotSpeed;
+    pitchRef.current = THREE.MathUtils.clamp(pitchRef.current + touch.y * rotSpeed, -MAX_PITCH, MAX_PITCH);
+
+    // Autopilot: turn toward the chosen station, boost once lined up, park in dock range.
+    // Steering or boosting by hand takes the ship back.
+    if (touch.x || touch.y || touch.boost || FLIGHT_KEYS.some(k => keys.has(k))) touch.autopilot = null;
+    let autoBoost = false;
+    let autoBrake = false;
+    const targetIndex = STATIONS.findIndex(s => s.id === touch.autopilot);
+    if (targetIndex >= 0) {
+      _toSt.copy(stationVecs[targetIndex]).sub(shipRef.current.position);
+      const dist = _toSt.length();
+      _toSt.normalize();
+      const yawError = THREE.MathUtils.euclideanModulo(
+        Math.atan2(-_toSt.x, -_toSt.z) - yawRef.current + Math.PI, Math.PI * 2,
+      ) - Math.PI;
+      const pitchError = THREE.MathUtils.clamp(Math.asin(_toSt.y), -MAX_PITCH, MAX_PITCH) - pitchRef.current;
+      yawRef.current   += THREE.MathUtils.clamp(yawError, -rotSpeed, rotSpeed);
+      pitchRef.current += THREE.MathUtils.clamp(pitchError, -rotSpeed, rotSpeed);
+      autoBrake = dist < AUTOPILOT_BRAKE_RANGE;
+      autoBoost = !autoBrake && Math.abs(yawError) + Math.abs(pitchError) < 0.3;
+    }
+
+    const boosting = keys.has('shift') || touch.boost || autoBoost;
+    const braking  = keys.has(' ') || touch.brake || autoBrake;
     const maxSpeed = boosting ? BOOST_SPEED : BASE_SPEED;
 
     if (braking) {
@@ -446,6 +481,7 @@ function SpaceScene({ keysRef, onHUDUpdate, onDock, flashing }: SpaceSceneProps)
       boosting,
       braking,
       nearStation,
+      autopilot: touch.autopilot,
       stations: hudStations,
     });
   });
@@ -507,11 +543,13 @@ function KeyBadge({ label }: { label: string }) {
 export default function SpacePage() {
   const [loading, setLoading]       = useState(true);
   const [progress, setProgress]     = useState(0);
-  const [hud, setHud]               = useState<HUDData>({ speed: 0, boosting: false, braking: false, nearStation: null, stations: [] });
+  const [hud, setHud]               = useState<HUDData>({ speed: 0, boosting: false, braking: false, nearStation: null, autopilot: null, stations: [] });
   const [flashing, setFlashing]     = useState(false);
   const [showTutorial, setShowTutorial] = useState(true);
   const flashRoute = useRef('');
   const keysRef = useRef<Set<string>>(new Set());
+  const touchRef = useRef<TouchInput>(createTouchInput());
+  const isTouch = useTouchInput();
   const router = useRouter();
 
   // Loading progress
@@ -556,6 +594,7 @@ export default function SpacePage() {
   const handleHUDUpdate = useCallback((data: HUDData) => setHud(data), []);
 
   const handleDock = useCallback((route: string) => {
+    if (flashRoute.current) return; // already docking
     flashRoute.current = route;
     setFlashing(true);
     setTimeout(() => router.push(route), 420);
@@ -569,7 +608,7 @@ export default function SpacePage() {
   const speedColor = hud.braking ? '#ff4444' : hud.boosting ? '#ffcc00' : '#00ff41';
 
   return (
-    <div className="w-full h-screen relative bg-black overflow-hidden">
+    <div className="w-full h-dvh relative bg-black overflow-hidden touch-none">
 
       {/* ── Loading screen ── */}
       <AnimatePresence>
@@ -614,9 +653,14 @@ export default function SpacePage() {
       {/* ── 3D Canvas ── */}
       {!loading && (
         // far=10000 so the distant galaxy at z=-4800 is always visible
-        <Canvas camera={{ position: [0, 6, 20], fov: 60, near: 0.1, far: 10000 }}>
+        // On touch, the isolated layer keeps station labels from covering the HUD's buttons
+        <Canvas
+          camera={{ position: [0, 6, 20], fov: 60, near: 0.1, far: 10000 }}
+          style={isTouch ? { isolation: 'isolate' } : undefined}
+        >
           <SpaceScene
             keysRef={keysRef}
+            touchRef={touchRef}
             onHUDUpdate={handleHUDUpdate}
             onDock={handleDock}
             flashing={flashing}
@@ -658,7 +702,7 @@ export default function SpacePage() {
           {/* Back to home – top right */}
           <Link
             href="/"
-            className="absolute top-6 right-6 text-[10px] text-emerald-500/50 hover:text-emerald-500 tracking-widest uppercase border border-emerald-500/20 hover:border-emerald-500/50 px-3 py-1.5 transition-colors pointer-events-auto bg-black/50"
+            className={`absolute top-6 right-6 text-[10px] text-emerald-500/50 hover:text-emerald-500 tracking-widest uppercase border border-emerald-500/20 hover:border-emerald-500/50 px-3 ${isTouch ? 'py-3' : 'py-1.5'} transition-colors pointer-events-auto bg-black/50`}
           >
             ← HOME
           </Link>
@@ -673,19 +717,48 @@ export default function SpacePage() {
           </div>
 
           {/* Station waypoints – top right (below back button) */}
-          <div className="absolute top-16 right-6 mt-2 space-y-2 text-right">
-            <p className="text-[9px] text-white/20 tracking-widest uppercase mb-3">STATIONS</p>
-            {sortedStations.map(s => (
-              <div key={s.id} className="flex items-center justify-end gap-2">
-                <span className="text-[9px] text-white/40">{s.distance}u</span>
-                <span className="text-[10px] tracking-widest" style={{ color: s.color + 'cc' }}>
-                  {s.name}
-                </span>
-                <span className="text-sm w-5 text-center" style={{ color: s.color }}>
-                  {s.arrow}
-                </span>
+          <div className={`absolute text-right ${isTouch ? 'top-[72px] right-6 landscape:top-6 landscape:right-28' : 'top-16 right-6 mt-2 space-y-2'}`}>
+            <p className={`text-[9px] tracking-widest uppercase ${isTouch ? 'text-white/50 mb-1' : 'text-white/20 mb-3'}`}>
+              {isTouch ? 'TAP TO AUTOPILOT' : 'STATIONS'}
+            </p>
+            {isTouch ? (
+              // Fixed order, so rows don't swap under a finger as distances change
+              <div className="grid gap-1 landscape:grid-cols-2">
+                {hud.stations.map(s => {
+                  const active = hud.autopilot === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Autopilot to ${s.name}`}
+                      aria-pressed={active}
+                      onClick={() => {
+                        touchRef.current.autopilot = active ? null : s.id;
+                        setShowTutorial(false);
+                      }}
+                      className="flex items-center justify-end gap-2 w-full min-h-10 px-2 border bg-black/85 pointer-events-auto touch-manipulation"
+                      style={{ borderColor: s.color + (active ? '' : '33'), backgroundImage: active ? `linear-gradient(${s.color}33, ${s.color}33)` : undefined }}
+                    >
+                      <span className="text-[10px] text-white/60">{s.distance}u</span>
+                      <span className="text-[10px] tracking-widest" style={{ color: s.color }}>{s.name}</span>
+                      <span className="text-sm w-5 text-center" style={{ color: s.color }}>{s.arrow}</span>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
+            ) : (
+              sortedStations.map(s => (
+                <div key={s.id} className="flex items-center justify-end gap-2">
+                  <span className="text-[9px] text-white/40">{s.distance}u</span>
+                  <span className="text-[10px] tracking-widest" style={{ color: s.color + 'cc' }}>
+                    {s.name}
+                  </span>
+                  <span className="text-sm w-5 text-center" style={{ color: s.color }}>
+                    {s.arrow}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
 
           {/* DOCK prompt – bottom center */}
@@ -695,41 +768,54 @@ export default function SpacePage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="absolute bottom-20 left-1/2 -translate-x-1/2 text-center"
+                className={`absolute left-1/2 -translate-x-1/2 text-center ${isTouch ? 'bottom-44 landscape:bottom-8' : 'bottom-20'}`}
               >
-                <p
-                  className="text-sm tracking-widest uppercase border px-6 py-2 bg-black/80 animate-pulse"
-                  style={{ color: nearStation.color, borderColor: nearStation.color + '77' }}
-                >
-                  DOCK [E] — {nearStation.name}
-                </p>
+                {isTouch ? (
+                  <button
+                    type="button"
+                    onClick={() => handleDock(nearStation.route)}
+                    className="text-sm tracking-widest uppercase whitespace-nowrap border px-6 py-3.5 bg-black/80 animate-pulse pointer-events-auto touch-manipulation"
+                    style={{ color: nearStation.color, borderColor: nearStation.color }}
+                  >
+                    DOCK — {nearStation.name}
+                  </button>
+                ) : (
+                  <p
+                    className="text-sm tracking-widest uppercase border px-6 py-2 bg-black/80 animate-pulse"
+                    style={{ color: nearStation.color, borderColor: nearStation.color + '77' }}
+                  >
+                    DOCK [E] — {nearStation.name}
+                  </p>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Controls legend – bottom left */}
-          <div className="absolute bottom-6 left-6 space-y-2">
-            <p className="text-[9px] text-white/20 tracking-widest uppercase mb-1">FLIGHT CONTROLS</p>
-            {[
-              { keys: ['W', 'S', '↑', '↓'], label: 'Pitch' },
-              { keys: ['A', 'D', '←', '→'], label: 'Yaw' },
-              { keys: ['SHIFT'], label: 'Boost', color: '#ffcc00' },
-              { keys: ['SPACE'], label: 'Brake', color: '#ff6644' },
-              { keys: ['E'],     label: 'Dock',  color: '#00aaff' },
-            ].map(row => (
-              <div key={row.label} className="flex items-center gap-2">
-                <div className="flex gap-1">
-                  {row.keys.map(k => <KeyBadge key={k} label={k} />)}
+          {/* Touch deck, or the keyboard legend – bottom */}
+          {isTouch ? <TouchControls inputRef={touchRef} /> : (
+            <div className="absolute bottom-6 left-6 space-y-2">
+              <p className="text-[9px] text-white/20 tracking-widest uppercase mb-1">FLIGHT CONTROLS</p>
+              {[
+                { keys: ['W', 'S', '↑', '↓'], label: 'Pitch' },
+                { keys: ['A', 'D', '←', '→'], label: 'Yaw' },
+                { keys: ['SHIFT'], label: 'Boost', color: '#ffcc00' },
+                { keys: ['SPACE'], label: 'Brake', color: '#ff6644' },
+                { keys: ['E'],     label: 'Dock',  color: '#00aaff' },
+              ].map(row => (
+                <div key={row.label} className="flex items-center gap-2">
+                  <div className="flex gap-1">
+                    {row.keys.map(k => <KeyBadge key={k} label={k} />)}
+                  </div>
+                  <span
+                    className="text-[9px] tracking-wider"
+                    style={{ color: row.color ?? '#00ff4166' }}
+                  >
+                    {row.label}
+                  </span>
                 </div>
-                <span
-                  className="text-[9px] tracking-wider"
-                  style={{ color: row.color ?? '#00ff4166' }}
-                >
-                  {row.label}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -740,18 +826,29 @@ export default function SpacePage() {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2 }}
-            className="fixed inset-0 z-20 flex items-center justify-center pointer-events-none"
+            className={`fixed inset-0 z-20 flex items-center justify-center pointer-events-none ${isTouch ? 'portrait:pt-32 landscape:pt-24' : ''}`}
           >
             <div className="text-center space-y-3 p-6 border border-emerald-500/20 bg-black/70 rounded-lg max-w-sm">
               <p className="text-emerald-500 font-mono text-xs tracking-widest uppercase animate-pulse">
                 NAVIGATION SYSTEMS ONLINE
               </p>
               <div className="space-y-1.5 font-mono text-[11px] text-emerald-500/70">
-                <p>← → or A D  —  Turn left / right</p>
-                <p>↑ ↓ or W S  —  Pitch up / down</p>
-                <p>SHIFT  —  Boost engines  ⚡</p>
-                <p>SPACE  —  Emergency brake  ◼</p>
-                <p>E  —  Dock when near a station</p>
+                {isTouch ? (
+                  <>
+                    <p>TAP A STATION  —  Autopilot there</p>
+                    <p>STICK  —  Steer by hand</p>
+                    <p>BOOST / BRAKE  —  Hold  ▲ ◼</p>
+                    <p>DOCK  —  Tap when near a station</p>
+                  </>
+                ) : (
+                  <>
+                    <p>← → or A D  —  Turn left / right</p>
+                    <p>↑ ↓ or W S  —  Pitch up / down</p>
+                    <p>SHIFT  —  Boost engines  ⚡</p>
+                    <p>SPACE  —  Emergency brake  ◼</p>
+                    <p>E  —  Dock when near a station</p>
+                  </>
+                )}
               </div>
               <p className="text-[9px] text-emerald-500/30 tracking-widest uppercase">
                 Fly toward a station to explore
