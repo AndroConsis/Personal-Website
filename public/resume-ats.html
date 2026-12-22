@@ -4,260 +4,152 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Prateek Rathore — Resume</title>
+  <!-- resume.pdf is made from this page: print it to A4 and save it as public/resume.pdf. -->
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 10pt;
-      color: #111;
-      background: #e0e0e0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 32px 16px 48px;
+    body { font: 9.3pt/1.42 Arial, Helvetica, sans-serif; color: #1b2423; background: #dfe5e3; padding: 24px 16px 48px; }
+    a { color: inherit; text-decoration: none; }
+    .toolbar { display: flex; justify-content: space-between; max-width: 210mm; margin: 0 auto 16px; }
+    .toolbar a { padding: 10px 18px; border-radius: 6px; background: #17504d; color: #fff; font-size: 14px; font-weight: 600; }
+    .toolbar a.quiet { background: none; color: #17504d; padding-left: 0; }
+    .resume { max-width: 210mm; margin: 0 auto; background: #fff; padding: 13mm 16mm; }
+    h1 { font-size: 25pt; line-height: 1.1; letter-spacing: -0.02em; color: #17504d; }
+    .headline { font-size: 11.5pt; font-weight: 600; margin: 3px 0 7px; }
+    .contact { color: #46524f; }
+    .contact a { white-space: nowrap; }
+    h2 { font-size: 10.5pt; font-weight: 700; color: #17504d; border-bottom: 1px solid #a9bfba; padding-bottom: 3px; margin: 13px 0 6px; break-after: avoid; }
+    h3 { font-size: 10.2pt; font-weight: 700; }
+    .line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .when { flex: none; color: #46524f; font-size: 8.7pt; font-variant-numeric: tabular-nums; }
+    .job + .job { margin-top: 7px; }
+    .job > .line, .role, .context { break-after: avoid; }
+    .role { font-weight: 600; color: #46524f; }
+    .context { margin-top: 2px; }
+    ul { margin: 3px 0 0 14px; }
+    li { margin-bottom: 2px; padding-left: 2px; break-inside: avoid; }
+    .list > * { margin-bottom: 2.5px; break-inside: avoid; }
+    @media (max-width: 640px) {
+      body { padding: 12px 0 32px; font-size: 15px; }
+      .toolbar { padding: 0 16px; }
+      .resume { padding: 24px 20px; }
+      .line { flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+      .when { font-size: 13px; }
     }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-      width: 760px;
-      max-width: 100%;
-      justify-content: flex-end;
-    }
-
-    .btn {
-      padding: 9px 20px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-family: 'Courier New', monospace;
-      letter-spacing: 1px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-home    { background: #1e293b; color: #94a3b8; }
-    .btn-styled  { background: #475569; color: #e2e8f0; }
-    .btn-print   { background: #10b981; color: #0f172a; }
-    .btn:hover   { opacity: 0.9; }
-
-    .resume {
-      width: 760px;
-      max-width: 100%;
-      background: white;
-      padding: 36px 44px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.18);
-    }
-
-    h1 {
-      font-size: 22pt;
-      font-weight: 700;
-      color: #000;
-      margin-bottom: 4px;
-    }
-
-    .contact-line {
-      font-size: 9pt;
-      color: #333;
-      margin-bottom: 2px;
-    }
-
-    h2 {
-      font-size: 11pt;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 3px;
-      margin-top: 18px;
-      margin-bottom: 9px;
-      color: #000;
-    }
-
-    p.summary {
-      font-size: 9.5pt;
-      line-height: 1.65;
-      color: #111;
-    }
-
-    .skills-block { font-size: 9.5pt; line-height: 1.65; color: #111; }
-    .skill-category { margin-bottom: 3px; }
-
-    .exp-entry { margin-bottom: 11px; }
-
-    .exp-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .exp-company { font-size: 10.5pt; font-weight: 700; color: #000; }
-    .exp-period  { font-size: 9pt; color: #444; }
-
-    .exp-role {
-      font-size: 9.5pt;
-      font-style: italic;
-      color: #333;
-      margin-bottom: 4px;
-    }
-
-    ul {
-      margin-left: 18px;
-      padding: 0;
-    }
-
-    ul li {
-      font-size: 9pt;
-      line-height: 1.6;
-      color: #111;
-      margin-bottom: 1px;
-    }
-
-    .proj-entry { margin-bottom: 6px; font-size: 9.5pt; }
-    .proj-name  { font-weight: 700; }
-    .proj-desc  { color: #333; }
-
-    .edu-title { font-weight: 700; font-size: 9.5pt; }
-    .edu-sub   { font-size: 9pt; color: #333; margin-bottom: 6px; }
-
     @media print {
-      body { background: white; padding: 0; display: block; }
-      .toolbar { display: none !important; }
-      .resume { width: 210mm; padding: 14mm 18mm; box-shadow: none; }
-      @page { size: A4 portrait; margin: 0; }
-      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: A4 portrait; margin: 11mm 16mm; }
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .resume { padding: 0; max-width: none; }
     }
   </style>
 </head>
 <body>
+  <nav class="toolbar"><a class="quiet" href="/">Home</a><a href="/resume.pdf" download="Prateek_Rathore_Resume.pdf">Download PDF</a></nav>
+  <main class="resume">
+    <header>
+      <h1>Prateek Rathore</h1>
+      <p class="headline">Engineering Manager and Claude Certified Architect</p>
+      <p class="contact"><a href="mailto:p.rathore.2903@gmail.com">p.rathore.2903@gmail.com</a> | <a href="tel:+919527053469">+91-9527053469</a> | Pune, India</p>
+      <p class="contact"><a href="https://linkedin.com/in/prateek-rathore">linkedin.com/in/prateek-rathore</a> | <a href="https://www.prateekrathore.com">prateekrathore.com</a> | <a href="https://github.com/AndroConsis">github.com/AndroConsis</a></p>
+    </header>
 
-  <div class="toolbar">
-    <a class="btn btn-home" href="/">← HOME</a>
-    <a class="btn btn-styled" href="/resume.html">STYLED VERSION</a>
-    <button class="btn btn-print" onclick="window.print()">⬇ EXPORT PDF</button>
-  </div>
+    <h2>Summary</h2>
+    <p>Engineering Manager with 11+ years in software engineering and close to 5 years leading cross-functional teams of 4–7 engineers. Owns technical delivery for a cloud-native banking data platform built for a global payment solutions provider. Full-stack background in Java and Spring Boot, React, React Native and Node.js, with deep GraphQL and REST API experience. Hands-on in architecture review, production root-cause analysis and performance engineering, and an early driver of AI-assisted engineering across delivery teams.</p>
 
-  <div class="resume">
-
-    <h1>Prateek Rathore</h1>
-    <div class="contact-line">Engineering Manager | 10+ Years Experience</div>
-    <div class="contact-line">p.rathore.2903@gmail.com | +91-9527053469 | Pune, India</div>
-    <div class="contact-line">linkedin.com/in/prateek-rathore | prateekrathore.com | github.com/AndroConsis</div>
-
-    <h2>Professional Summary</h2>
-    <p class="summary">
-      Results-driven Engineering Manager with 10+ years of experience in full-stack development,
-      specializing in React, React Native, Node.js, and Java Spring Boot. Proven expertise in
-      architecting scalable, high-performance applications and leading cross-functional teams
-      across Fintech, Healthcare, and Analytics sectors. Skilled in Agile methodologies,
-      GraphQL API design, cloud infrastructure, and frontend performance optimization.
-    </p>
-
-    <h2>Skills</h2>
-    <div class="skills-block">
-      <div class="skill-category"><strong>Frontend:</strong> React.js, React Native, JavaScript, TypeScript, Redux, MobX</div>
-      <div class="skill-category"><strong>Backend:</strong> Node.js, Java, Spring Boot, GraphQL, REST APIs</div>
-      <div class="skill-category"><strong>DevOps &amp; Cloud:</strong> AWS (Certified Cloud Practitioner), Terraform, CI/CD, Git</div>
-      <div class="skill-category"><strong>Database:</strong> SQL, Azure Synapse Analytics</div>
-      <div class="skill-category"><strong>Leadership:</strong> Team Management, Agile/Scrum, JIRA, UX Design</div>
-    </div>
-
-    <h2>Professional Experience</h2>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">EXL Service</span>
-        <span class="exp-period">Oct 2021 – Present</span>
-      </div>
-      <div class="exp-role">Engineering Manager</div>
+    <h2>Experience</h2>
+    <section class="job">
+      <div class="line"><h3>EXL Service</h3><span class="when">Oct 2021 – Present</span></div>
+      <p class="role">Engineering Manager</p>
+      <p class="context">Cloud-native Azure data platform for a global payment solutions provider, serving merchant-facing insight dashboards.</p>
       <ul>
-        <li>Leading Fintech platform team using React, Spring Boot, and GraphQL</li>
-        <li>Designed GraphQL APIs integrating Power BI metrics from Azure Synapse SQL Pool</li>
-        <li>Driving best practices in architecture, testing, and CI/CD deployment</li>
+        <li>Own end-to-end technical delivery across backend, frontend, data engineering, data modelling, business analysis and QA, running multiple workstreams in parallel.</li>
+        <li>Lead and mentor delivery teams of 4–7 engineers, coaching them on design, code quality and production ownership.</li>
+        <li>Act as the technical counterpart to client and business stakeholders, turning merchant-insight requirements into delivery scope.</li>
+        <li>Led GitHub Copilot adoption, evaluated Claude and Claude Code for larger-context engineering work, and supported internal MCP server integration with JIRA and internal documentation.</li>
+        <li>Defined prompt standards and agentic workflow patterns, making AI-assisted engineering a repeatable team practice.</li>
+        <li>Architected and delivered GraphQL APIs on Netflix DGS, serving dashboards and reports from Azure Synapse, including Power BI metrics.</li>
+        <li>Drove the medallion (bronze, silver, gold) data architecture, with ingestion through Azure Data Factory, event pipelines and Kafka, and transformation on Synapse Spark.</li>
+        <li>Re-architected a Java and Spring Boot bulk export service to handle very large datasets in limited memory, with a partitioned, queue-driven design on Azure Service Bus, Redis and KEDA autoscaling.</li>
+        <li>Lead root-cause analysis on production incidents, and enforce standards through architecture review, test discipline and CI/CD quality gates.</li>
+        <li>Shortlisted in the internal Agentic Sandbox Hackathon for a multi-agent design for self-healing data pipelines.</li>
       </ul>
-    </div>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">FIGMD</span>
-        <span class="exp-period">Jan 2018 – Sep 2021</span>
-      </div>
-      <div class="exp-role">Senior Software Developer</div>
+    </section>
+    <section class="job">
+      <div class="line"><h3>FIGmd</h3><span class="when">Jan 2018 – Sep 2021</span></div>
+      <p class="role">Senior Software Developer</p>
       <ul>
-        <li>Developed cross-platform mobile apps using React Native and ReactJS</li>
-        <li>Built CI pipelines and maintained clean architecture using Redux and MobX</li>
+        <li>Built and shipped cross-platform mobile and web applications for healthcare data and analytics, using React Native and React.</li>
+        <li>Established CI pipelines and a clean, testable architecture with Redux and MobX.</li>
+        <li>Partnered with product stakeholders to turn requirements into deliverable engineering scope.</li>
       </ul>
-    </div>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">Krixi Solutions</span>
-        <span class="exp-period">Mar 2017 – Dec 2017</span>
-      </div>
-      <div class="exp-role">Software Analyst</div>
+    </section>
+    <section class="job">
+      <div class="line"><h3>Krixi Solutions</h3><span class="when">Mar 2017 – Dec 2017</span></div>
+      <p class="role">Software Analyst</p>
       <ul>
-        <li>Led Android and cross-platform app delivery for healthcare products</li>
+        <li>Led Android and cross-platform application delivery for healthcare products.</li>
       </ul>
-    </div>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">Educo Technology</span>
-        <span class="exp-period">Aug 2016 – Jan 2017</span>
-      </div>
-      <div class="exp-role">Software Engineer</div>
+    </section>
+    <section class="job">
+      <div class="line"><h3>Educo Technology</h3><span class="when">Aug 2016 – Jan 2017</span></div>
+      <p class="role">Software Engineer</p>
       <ul>
-        <li>Delivered hybrid mobile apps using PhoneGap and Android SDK</li>
+        <li>Delivered hybrid mobile applications using PhoneGap and the Android SDK.</li>
       </ul>
-    </div>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">Consistenza Technologies</span>
-        <span class="exp-period">Jul 2015 – Aug 2016</span>
-      </div>
-      <div class="exp-role">Mobile App Developer</div>
+    </section>
+    <section class="job">
+      <div class="line"><h3>Consistenza Technologies</h3><span class="when">Jul 2015 – Aug 2016</span></div>
+      <p class="role">Mobile App Developer</p>
       <ul>
-        <li>Built cross-platform apps across Android, iOS, Windows, and Blackberry</li>
+        <li>Built cross-platform applications for Android, iOS, Windows and BlackBerry.</li>
       </ul>
-    </div>
-
-    <div class="exp-entry">
-      <div class="exp-header">
-        <span class="exp-company">Sangha Technologies</span>
-        <span class="exp-period">Dec 2014 – Apr 2015</span>
-      </div>
-      <div class="exp-role">Junior Software Developer</div>
+    </section>
+    <section class="job">
+      <div class="line"><h3>Sangha Technologies</h3><span class="when">Dec 2014 – Apr 2015</span></div>
+      <p class="role">Junior Software Developer</p>
       <ul>
-        <li>Created native Android applications in a collaborative team environment</li>
+        <li>Developed native Android applications in a collaborative team.</li>
       </ul>
-    </div>
-
-    <h2>Key Projects</h2>
-    <div class="proj-entry"><span class="proj-name">PayPal EDQ</span> — <span class="proj-desc">UX and React components for enterprise data quality dashboard</span></div>
-    <div class="proj-entry"><span class="proj-name">Rivian BI Dashboard</span> — <span class="proj-desc">Sole developer of a full-stack analytics application</span></div>
-    <div class="proj-entry"><span class="proj-name">MakeMyTrip Ambassador</span> — <span class="proj-desc">Referral and rewards mobile application for user engagement</span></div>
-    <div class="proj-entry"><span class="proj-name">Kare Nurse App</span> — <span class="proj-desc">Hospital workflow automation via barcode scanning</span></div>
-    <div class="proj-entry"><span class="proj-name">Lokal App</span> — <span class="proj-desc">Location-based service discovery platform</span></div>
-
-    <h2>Education</h2>
-    <div class="edu-title">Bachelor of Technology (B.Tech / B.E.)</div>
-    <div class="edu-sub">Rajasthan Technical University, Jaipur</div>
+    </section>
 
     <h2>Certifications</h2>
-    <ul>
-      <li>AWS Certified Cloud Practitioner (Valid until Dec 2027)</li>
-      <li>Java and Spring Framework — Udemy</li>
-      <li>Android Development Training — Seed Infotech</li>
-    </ul>
+    <div class="list">
+      <div class="line"><p><strong>Claude Certified Architect – Professional</strong>, Anthropic</p><span class="when">Oct 2026, valid until Oct 2027</span></div>
+      <div class="line"><p><strong>Claude Certified Architect – Foundations</strong>, Anthropic</p><span class="when">Oct 2026, valid until Oct 2027</span></div>
+      <div class="line"><p><strong>Google Cloud Certified Partner Specialist</strong> – Gemini Enterprise Agent Development</p><span class="when">Oct 2026, valid until Apr 2027</span></div>
+      <div class="line"><p><strong>Google Cloud Certified Partner Specialist</strong> – Gemini Enterprise Deployment</p><span class="when">Oct 2026, valid until Apr 2027</span></div>
+      <div class="line"><p><strong>AWS Certified Cloud Practitioner</strong></p><span class="when">Valid until Dec 2027</span></div>
+      <div class="line"><p><strong>Google Cloud skill badges</strong> in ADK agents, Gemini Enterprise agents, Model Armor and Antigravity</p><span class="when">Oct 2026</span></div>
+      <div class="line"><p>Java and Spring Framework, Udemy. Android Development Training, Seed Infotech</p><span class="when"></span></div>
+    </div>
 
-  </div>
+    <h2>Skills</h2>
+    <div class="list">
+      <p><strong>Leadership:</strong> Team management, mentoring, Agile and Scrum, JIRA, stakeholder management, parallel multi-project delivery</p>
+      <p><strong>AI-assisted engineering:</strong> Claude and Claude Code, GitHub Copilot, MCP server integration, agentic workflow design, prompt standards, Google Agent Development Kit (ADK), Gemini Enterprise</p>
+      <p><strong>Languages and frameworks:</strong> Java, Spring Boot, JavaScript, TypeScript, React, React Native, Node.js, Swift, iOS, Android, Redux, MobX</p>
+      <p><strong>APIs and messaging:</strong> GraphQL (Netflix DGS), REST APIs, Apache Kafka, Azure Service Bus</p>
+      <p><strong>Data:</strong> Azure Synapse Analytics (Dedicated SQL Pools, Spark), Azure Data Factory, SQL, MySQL, Redis, Power BI</p>
+      <p><strong>Cloud and DevOps:</strong> Microsoft Azure, Azure Kubernetes Service (AKS), KEDA, AWS, Terraform, containerised deployment, CI/CD, Git, TDD, BDD</p>
+    </div>
 
+    <h2>Own products</h2>
+    <div class="list">
+      <p><strong><a href="https://apps.apple.com/app/tidy-disk-space-cleaner/id6817651013?mt=12">Tidy</a></strong>, on the Mac App Store. Clears junk and caches, maps the disk, finds large files and uninstalls apps. Swift and SwiftUI.</p>
+      <p><strong><a href="https://apps.apple.com/app/scanbox-ocr-text-scanner/id6759466941">ScanBox</a></strong>, on the App Store for iPhone. Copies just the text you frame, with recognition on the device. Swift, SwiftUI and Apple’s Vision framework.</p>
+    </div>
+
+    <h2>Selected projects</h2>
+    <div class="list">
+      <p><strong>PayPal EDQ:</strong> UX and React components for an enterprise data quality dashboard</p>
+      <p><strong>Rivian BI Dashboard:</strong> sole developer of a full-stack analytics application</p>
+      <p><strong>MakeMyTrip Ambassador:</strong> referral and rewards mobile application</p>
+      <p><strong>Kare Nurse App:</strong> hospital workflow automation through barcode scanning</p>
+      <p><strong>Lokal App:</strong> location-based service discovery platform</p>
+    </div>
+
+    <h2>Education</h2>
+    <p><strong>Bachelor of Technology (B.Tech / B.E.)</strong>, Rajasthan Technical University, Jaipur</p>
+  </main>
 </body>
 </html>

@@ -221,7 +221,17 @@ export default function CommandTerminal({ onNodeOpen }: CommandTerminalProps) {
   return (
     <>
       {/* Action buttons */}
-      <div className="fixed bottom-8 right-8 z-[300] flex items-center gap-2">
+      <div className="fixed bottom-8 right-8 left-8 z-[300] flex flex-wrap items-center justify-end gap-2 pointer-events-none *:pointer-events-auto">
+        {/* The 3D resume room, a static page outside the Next.js routes */}
+        {!isOpen && (
+          <a
+            href="/room/"
+            className="px-4 py-2 font-mono text-xs font-bold border border-emerald-500 bg-emerald-500 text-black hover:bg-emerald-400 transition-colors tracking-widest uppercase whitespace-nowrap"
+          >
+            Enter my 3D room
+          </a>
+        )}
+
         {/* Resume download button */}
         <a
           href="/resume.pdf"
