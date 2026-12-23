@@ -222,10 +222,10 @@ export default function CommandTerminal({ onNodeOpen }: CommandTerminalProps) {
     <>
       {/* Action buttons */}
       <div className="fixed bottom-8 right-8 left-8 z-[300] flex flex-wrap items-center justify-end gap-2 pointer-events-none *:pointer-events-auto">
-        {/* The 3D resume room, a static page outside the Next.js routes */}
+        {/* The 3D resume room is the homepage: a static page (public/index.html), so not a Next.js Link */}
         {!isOpen && (
           <a
-            href="/room/"
+            href="/"
             className="px-4 py-2 font-mono text-xs font-bold border border-emerald-500 bg-emerald-500 text-black hover:bg-emerald-400 transition-colors tracking-widest uppercase whitespace-nowrap"
           >
             Enter my 3D room

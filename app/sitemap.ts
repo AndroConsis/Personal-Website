@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: BASE_URL,
-      lastModified: new Date('2026-03-16'),
+      lastModified: new Date('2026-12-23'),
       changeFrequency: 'monthly',
       priority: 1,
     },
@@ -55,10 +55,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     {
-      url: `${BASE_URL}/room/`,
-      lastModified: new Date('2026-12-22'),
-      changeFrequency: 'monthly',
-      priority: 0.9,
+      url: `${BASE_URL}/archive`,
+      lastModified: new Date('2026-12-23'),
+      changeFrequency: 'yearly',
+      priority: 0.5,
     },
     {
       url: `${BASE_URL}/tidy/`,
