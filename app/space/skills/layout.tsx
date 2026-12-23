@@ -6,11 +6,17 @@ export const metadata: Metadata = {
   description:
     'Technical arsenal: React, React Native, TypeScript, Node.js, Java, Spring Boot, AWS, GraphQL, SQL and more — expert-level skills of Prateek Rathore.',
   openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'The Archive | Prateek Rathore',
+    url: './',
     title: 'Skills | Prateek Rathore',
     description:
       'Technical arsenal: React, React Native, TypeScript, Node.js, Java, Spring Boot, AWS, and more.',
   },
   twitter: {
+    card: 'summary',
+    creator: '@AndroConsis',
     title: 'Skills | Prateek Rathore',
     description:
       'Technical arsenal: React, React Native, TypeScript, Node.js, Java, Spring Boot, AWS, and more.',

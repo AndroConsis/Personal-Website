@@ -28,12 +28,14 @@ EDUCATION: Rajasthan Technical University Alumnus
 STATUS: ACTIVE // CLEARED FOR CONTACT`;
 
 export default function ProfilePage() {
-  const [displayText, setDisplayText] = useState('');
+  // Starts as the full text so it is in the exported HTML; typing restarts it on load.
+  const [displayText, setDisplayText] = useState(CONTENT);
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTyping(true);
+    setDisplayText('');
     let i = 0;
     const id = setInterval(() => {
       i++;

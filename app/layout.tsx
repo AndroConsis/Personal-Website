@@ -57,7 +57,9 @@ export const metadata: Metadata = {
     creator: '@AndroConsis',
   },
   alternates: {
-    canonical: BASE_URL,
+    // Relative to the page being rendered, so every page gets its own address
+    // instead of inheriting the homepage's.
+    canonical: './',
   },
 };
 
