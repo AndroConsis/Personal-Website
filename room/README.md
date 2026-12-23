@@ -1,11 +1,11 @@
 # Resume room
 
-Source of the 3D résumé at [prateekrathore.com/room](https://www.prateekrathore.com/room/). Visitors walk around a study, collect fifteen cards and run the machine at sunrise.
+Source of the homepage, [prateekrathore.com](https://www.prateekrathore.com/): a 3D résumé. Visitors walk around a study, collect fifteen cards and run the machine at sunrise.
 
-The website serves the built page, `public/room/index.html`. After changing anything here, rebuild it from the repository's root and commit the result:
+The website serves the built page, `public/index.html`. There is no `app/page.tsx`, so with `npm run dev` open `/index.html`; the published site serves it at `/`. The earlier homepage is at `/archive`, and `/room/` redirects here. After changing anything here, rebuild it from the repository's root and commit the result:
 
 ```bash
-node room/build.js public/room/index.html
+node room/build.js public/index.html
 ```
 
 - `src/content.js` has the words and facts, and the Formspree address that visitors' notes are sent to.
