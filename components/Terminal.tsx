@@ -14,14 +14,23 @@ interface TerminalProps {
 export default function Terminal({ isOpen, onClose, title, content }: TerminalProps) {
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [activeContent, setActiveContent] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Reset during render (not in an effect) so stale text never paints on open
+  const nextContent = isOpen ? content : null;
+  if (nextContent !== activeContent) {
+    setActiveContent(nextContent);
+    if (nextContent !== null) {
+      setDisplayText('');
+      setIsTyping(true);
+    }
+  }
 
   useEffect(() => {
     if (isOpen) {
       const cleanContent = content.trim();
-      setDisplayText('');
-      setIsTyping(true);
-      
+
       let timeoutId: NodeJS.Timeout;
       let i = 0;
       
