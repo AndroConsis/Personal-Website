@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   output: 'export',
+  // Emit <route>/index.html so GitHub Pages serves /route/ and redirects /route to it.
+  trailingSlash: true,
   transpilePackages: ['motion'],
 };
 
